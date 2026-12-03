@@ -22,13 +22,12 @@ pipeline {
             }
         }
 
-        stage('Kubernetes Access Check') {
-            steps {
-                bat 'where kubectl'
-                bat 'kubectl config current-context'
-                bat 'kubectl get nodes'
-            }
-        }
+       stage('Kubernetes Access Check') {
+    steps {
+        bat 'set KUBECONFIG=C:\\Users\\kumar\\.kube\\config && kubectl config current-context'
+        bat 'set KUBECONFIG=C:\\Users\\kumar\\.kube\\config && kubectl get nodes'
+    }
+}
     }
 
     post {
