@@ -6,7 +6,7 @@ metadata:
   name: fixmycampus-deployment
 
 spec:
-  replicas: 2
+  replicas: 1
 
   selector:
     matchLabels:
@@ -19,9 +19,9 @@ spec:
 
     spec:
       containers:
-        - name: fixmycampus-container
-          image: jaanu1317/fixmycampus:1.0
-          imagePullPolicy: Always
+        - name: fixmycampus
+          image: fixmycampus:latest
+          imagePullPolicy: IfNotPresent
 
           ports:
-            - containerPort: 8082
+            - containerPort: 8081
