@@ -3,7 +3,6 @@ pipeline {
     agent any
 
     stages {
-
         stage('Checkout') {
             steps {
                 git branch: 'main',
@@ -26,6 +25,7 @@ pipeline {
         stage('Kubernetes Access Check') {
             steps {
                 bat 'where kubectl'
+                bat 'kubectl config current-context'
                 bat 'kubectl get nodes'
             }
         }
@@ -35,7 +35,6 @@ pipeline {
         success {
             echo 'Kubernetes Access Check Completed!'
         }
-
         failure {
             echo 'Pipeline Failed!'
         }
