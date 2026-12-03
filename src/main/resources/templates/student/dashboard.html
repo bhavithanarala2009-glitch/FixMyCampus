@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Student Dashboard')}"></head>
+<body>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: studentSidebar('dashboard')}"></aside>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+
+    <div class="main-area">
+        <header th:replace="~{fragments/layout :: topbar('Student Dashboard', '/student/notifications')}"></header>
+
+        <main class="content-container">
+            <div class="card-header" style="margin-bottom: 18px;">
+                <div>
+                    <h2 style="font-size: 1.2rem; color: var(--gray-900);"
+                        th:text="'Hello, ' + ${currentUser.fullName}">Hello, Student</h2>
+                    <p style="color: var(--gray-500); font-size: 0.9rem;"
+                       th:text="${currentUser.department} + (${currentUser.rollNumber != null} ? ' • Roll No: ' + ${currentUser.rollNumber} : '')"></p>
+                </div>
+                <a class="btn btn-primary" th:href="@{/student/complaints/new}">&#10133; Lodge New Complaint</a>
+            </div>
+
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <span class="kpi-label">Total Complaints</span>
+                    <span class="kpi-value" th:text="${stats.total}">0</span>
+                    <span class="kpi-sub">All complaints filed by you</span>
+                </div>
+                <div class="kpi-card submitted">
+                    <span class="kpi-label">Pending / Submitted</span>
+                    <span class="kpi-value" th:text="${stats.submitted}">0</span>
+                    <span class="kpi-sub">Awaiting review or action</span>
+                </div>
+                <div class="kpi-card progress">
+                    <span class="kpi-label">In Progress</span>
+                    <span class="kpi-value" th:text="${stats.inProgress}">0</span>
+                    <span class="kpi-sub">Assigned &amp; actively handled</span>
+                </div>
+                <div class="kpi-card resolved">
+                    <span class="kpi-label">Resolved</span>
+                    <span class="kpi-value" th:text="${stats.resolved}">0</span>
+                    <span class="kpi-sub">Closed &amp; ready for rating</span>
+                </div>
+            </div>
+
+            <div class="two-col-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Status Overview</h3>
+                    </div>
+                    <div class="chart-box">
+                        <canvas id="studentStatusChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Recent Notifications</h3>
+                        <a class="btn btn-secondary btn-sm" th:href="@{/student/notifications}">View All</a>
+                    </div>
+                    <div th:if="${#lists.isEmpty(recentNotifications)}" style="color: var(--gray-500); font-size: 0.9rem;">
+                        No notifications yet. You will be alerted whenever an admin updates your complaints.
+                    </div>
+                    <div class="notif-list" th:if="${!#lists.isEmpty(recentNotifications)}">
+                        <div class="notif-item" th:each="n : ${recentNotifications}" th:classappend="${!n.read} ? ' unread' : ''">
+                            <div>
+                                <div style="font-weight: 600; font-size: 0.92rem;" th:text="${n.title}">Title</div>
+                                <div style="font-size: 0.84rem; color: var(--gray-600);" th:text="${n.message}">Message</div>
+                                <div class="timeline-meta" th:text="${#temporals.format(n.createdAt, 'dd MMM, hh:mm a')}"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Recent Complaints</h3>
+                    <a class="btn btn-outline-primary btn-sm" th:href="@{/student/complaints}">All Complaints</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Complaint ID</th>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Updated</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="c : ${recentComplaints}">
+                            <td><span class="code-pill" th:text="${c.complaintCode}">FMC-2026-0001</span></td>
+                            <td th:text="${c.title}">Title</td>
+                            <td th:text="${c.category}">Category</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${c.priority == 'Urgent'} ? ' badge-urgent' : (${c.priority == 'High'} ? ' badge-high' : (${c.priority == 'Low'} ? ' badge-low' : ' badge-medium'))"
+                                      th:text="${c.priority}">Medium</span>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${c.status == 'Resolved'} ? ' badge-resolved' : (${c.status == 'In Progress'} ? ' badge-progress' : ' badge-submitted')"
+                                      th:text="${c.status}">Submitted</span>
+                            </td>
+                            <td th:text="${c.updatedAt != null ? #temporals.format(c.updatedAt, 'dd MMM yyyy') : '-'}">-</td>
+                            <td>
+                                <a class="btn btn-secondary btn-sm" th:href="@{/student/complaints/{code}(code=${c.complaintCode})}">View</a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(recentComplaints)}">
+                            <td colspan="7" style="text-align: center; color: var(--gray-500); padding: 24px;">
+                                You have not submitted any complaints yet.
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script th:src="@{/js/portal.js}"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+    if (typeof Chart !== 'undefined') {
+        const ctx = document.getElementById('studentStatusChart');
+        if (ctx) {
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Submitted', 'In Progress', 'Resolved'],
+                    datasets: [{
+                        data: [
+                            /*[[${stats.submitted}]]*/ 0,
+                            /*[[${stats.inProgress}]]*/ 0,
+                            /*[[${stats.resolved}]]*/ 0
+                        ],
+                        backgroundColor: ['#f59e0b', '#2563eb', '#16a34a'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+        }
+    }
+</script>
+</body>
+</html>

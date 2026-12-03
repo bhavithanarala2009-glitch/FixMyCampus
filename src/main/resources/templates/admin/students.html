@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Registered Students')}"></head>
+<body>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: adminSidebar('students')}"></aside>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+
+    <div class="main-area">
+        <header th:replace="~{fragments/layout :: topbar('Registered Students Directory', '/admin/notifications')}"></header>
+
+        <main class="content-container">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Campus Student Accounts</h2>
+                    <span style="font-size: 0.86rem; color: var(--gray-500);"
+                          th:text="${#lists.size(students) + ' registered student(s)'}"></span>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Full Name</th>
+                            <th>Roll Number</th>
+                            <th>Email</th>
+                            <th>Department</th>
+                            <th>Phone</th>
+                            <th>Hostel / Block</th>
+                            <th>Complaints Filed</th>
+                            <th>Resolved</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="s : ${students}">
+                            <td><strong th:text="${s.fullName}">Student</strong></td>
+                            <td><span class="code-pill" th:text="${s.rollNumber}">22CS101</span></td>
+                            <td th:text="${s.email}">email</td>
+                            <td th:text="${s.department}">Department</td>
+                            <td th:text="${s.phone}">Phone</td>
+                            <td th:text="${s.hostelOrBlock != null and !s.hostelOrBlock.isBlank() ? s.hostelOrBlock : '-'}">-</td>
+                            <td th:text="${totalCounts[s.id]}">0</td>
+                            <td th:text="${resolvedCounts[s.id]}">0</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(students)}">
+                            <td colspan="8" style="text-align: center; color: var(--gray-500); padding: 24px;">
+                                No students registered yet.
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script th:src="@{/js/portal.js}"></script>
+</body>
+</html>

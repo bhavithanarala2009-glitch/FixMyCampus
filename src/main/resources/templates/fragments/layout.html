@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' | FixMyCampus'">FixMyCampus</title>
+    <link rel="stylesheet" th:href="@{/css/portal.css}">
+</head>
+
+<body>
+
+<!-- Student Sidebar -->
+<aside th:fragment="studentSidebar(activePage)" id="appSidebar" class="sidebar">
+    <div class="sidebar-header">
+        <a class="sidebar-brand" th:href="@{/student/dashboard}">
+            <span class="brand-icon">FMC</span>
+            <span>FixMyCampus</span>
+        </a>
+        <button id="sidebarCloseBtn" class="sidebar-close" type="button" aria-label="Close menu">&times;</button>
+    </div>
+
+    <div class="sidebar-role-tag">Student Portal</div>
+    <nav class="sidebar-nav">
+        <a class="sidebar-link" th:classappend="${activePage == 'dashboard'} ? ' active' : ''" th:href="@{/student/dashboard}">
+            <span class="sidebar-link-left">&#128202; Dashboard</span>
+        </a>
+        <a class="sidebar-link" th:classappend="${activePage == 'new-complaint'} ? ' active' : ''" th:href="@{/student/complaints/new}">
+            <span class="sidebar-link-left">&#10133; Lodge Complaint</span>
+        </a>
+        <a class="sidebar-link" th:classappend="${activePage == 'complaints'} ? ' active' : ''" th:href="@{/student/complaints}">
+            <span class="sidebar-link-left">&#128203; My Complaints</span>
+        </a>
+        <a class="sidebar-link" th:classappend="${activePage == 'track'} ? ' active' : ''" th:href="@{/track}">
+            <span class="sidebar-link-left">&#128269; Track by ID</span>
+        </a>
+        <a class="sidebar-link" th:classappend="${activePage == 'notifications'} ? ' active' : ''" th:href="@{/student/notifications}">
+            <span class="sidebar-link-left">&#128276; Notifications</span>
+            <span class="nav-pill-count" th:if="${unreadNotificationCount != null and unreadNotificationCount > 0}"
+                  th:text="${unreadNotificationCount}">0</span>
+        </a>
+        <a class="sidebar-link" th:classappend="${activePage == 'profile'} ? ' active' : ''" th:href="@{/student/profile}">
+            <span class="sidebar-link-left">&#128100; Profile &amp; History</span>
+        </a>
+        <a class="sidebar-link" th:href="@{/}">
+            <span class="sidebar-link-left">&#127968; Campus Home</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-footer" th:if="${currentUser != null}">
+        <div class="sidebar-user">
+            <div class="avatar-circle" th:text="${#strings.substring(currentUser.fullName, 0, 1).toUpperCase()}">S</div>
+            <div class="sidebar-user-meta">
+                <div class="sidebar-user-name" th:text="${currentUser.fullName}">Student Name</div>
+                <div class="sidebar-user-sub" th:text="${currentUser.rollNumber != null ? currentUser.rollNumber : currentUser.email}">22CS101</div>
+            </div>
+        </div>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="sidebar-logout-btn">Sign Out</button>
+        </form>
+    </div>
+</aside>
+
+<!-- Admin Sidebar -->
+<aside th:fragment="adminSidebar(activePage)" id="appSidebar" class="sidebar">
+    <div class="sidebar-header">
+        <a class="sidebar-brand" th:href="@{/admin/dashboard}">
+            <span class="brand-icon">FMC</span>
+            <span>FixMyCampus</span>
+        </a>
+        <button id="sidebarCloseBtn" class="sidebar-close" type="button" aria-label="Close menu">&times;</button>
+    </div>
+
+    <div class="sidebar-role-tag">Admin Control Center</div>
+    <nav class="sidebar-nav">
+        <a class="sidebar-link" th:classappend="${activePage == 'dashboard'} ? ' active' : ''" th:href="@{/admin/dashboard}">
+            <span class="sidebar-link-left">&#128200; Analytics &amp; Overview</span>
+        </a>
+        <a class="sidebar-link" th:classappend="${activePage == 'complaints'} ? ' active' : ''" th:href="@{/admin/complaints}">
+            <span class="sidebar-link-left">&#128221; Manage Complaints</span>
+        </a>
+        <a class="sidebar-link" th:classappend="${activePage == 'students'} ? ' active' : ''" th:href="@{/admin/students}">
+            <span class="sidebar-link-left">&#127891; Registered Students</span>
+        </a>
+        <a class="sidebar-link" th:classappend="${activePage == 'notifications'} ? ' active' : ''" th:href="@{/admin/notifications}">
+            <span class="sidebar-link-left">&#128276; Notifications</span>
+            <span class="nav-pill-count" th:if="${unreadNotificationCount != null and unreadNotificationCount > 0}"
+                  th:text="${unreadNotificationCount}">0</span>
+        </a>
+        <a class="sidebar-link" th:href="@{/track}">
+            <span class="sidebar-link-left">&#128269; Public Tracker</span>
+        </a>
+        <a class="sidebar-link" th:href="@{/}">
+            <span class="sidebar-link-left">&#127968; Campus Home</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-footer" th:if="${currentUser != null}">
+        <div class="sidebar-user">
+            <div class="avatar-circle" th:text="${#strings.substring(currentUser.fullName, 0, 1).toUpperCase()}">A</div>
+            <div class="sidebar-user-meta">
+                <div class="sidebar-user-name" th:text="${currentUser.fullName}">Admin</div>
+                <div class="sidebar-user-sub">Administrator</div>
+            </div>
+        </div>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="sidebar-logout-btn">Sign Out</button>
+        </form>
+    </div>
+</aside>
+
+<!-- Shared Topbar -->
+<header th:fragment="topbar(titleText, notifUrl)" class="topbar">
+    <div class="topbar-left">
+        <button id="sidebarToggleBtn" class="menu-toggle" type="button" aria-label="Open navigation">&#9776;</button>
+        <h1 class="page-title" th:text="${titleText}">Dashboard</h1>
+    </div>
+    <div class="topbar-right">
+        <a class="notif-bell" th:href="@{${notifUrl}}">
+            <span>&#128276; Alerts</span>
+            <span class="nav-pill-count" th:if="${unreadNotificationCount != null and unreadNotificationCount > 0}"
+                  th:text="${unreadNotificationCount}">0</span>
+        </a>
+    </div>
+</header>
+
+<div th:fragment="backdrop" id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+</body>
+</html>

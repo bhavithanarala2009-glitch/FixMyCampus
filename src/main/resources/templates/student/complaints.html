@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Complaints')}"></head>
+<body>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: studentSidebar('complaints')}"></aside>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+
+    <div class="main-area">
+        <header th:replace="~{fragments/layout :: topbar('My Complaints', '/student/notifications')}"></header>
+
+        <main class="content-container">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Filter &amp; Search Complaints</h2>
+                    <a class="btn btn-primary btn-sm" th:href="@{/student/complaints/new}">&#10133; New Complaint</a>
+                </div>
+
+                <form th:action="@{/student/complaints}" method="get" class="filter-bar">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="keyword">Search Keyword / ID</label>
+                        <input id="keyword" type="text" name="keyword" class="form-control"
+                               th:value="${keyword}" placeholder="Complaint ID, title, description...">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="category">Category</label>
+                        <select id="category" name="category" class="form-control">
+                            <option value="">All Categories</option>
+                            <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat}"
+                                    th:selected="${cat == selectedCategory}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="priority">Priority</label>
+                        <select id="priority" name="priority" class="form-control">
+                            <option value="">All Priorities</option>
+                            <option th:each="p : ${priorities}" th:value="${p}" th:text="${p}"
+                                    th:selected="${p == selectedPriority}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="status">Status</label>
+                        <select id="status" name="status" class="form-control">
+                            <option value="">All Statuses</option>
+                            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
+                                    th:selected="${s == selectedStatus}"></option>
+                        </select>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <button type="submit" class="btn btn-primary">Filter</button>
+                        <a th:href="@{/student/complaints}" class="btn btn-secondary">Reset</a>
+                    </div>
+                </form>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Complaint ID</th>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Assigned To</th>
+                            <th>Rating</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="c : ${complaints}">
+                            <td><span class="code-pill" th:text="${c.complaintCode}">FMC-2026-0001</span></td>
+                            <td>
+                                <strong th:text="${c.title}">Title</strong>
+                                <div style="font-size: 0.78rem; color: var(--gray-500);"
+                                     th:text="${c.createdAt != null ? #temporals.format(c.createdAt, 'dd MMM yyyy, hh:mm a') : ''}"></div>
+                            </td>
+                            <td th:text="${c.category}">Category</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${c.priority == 'Urgent'} ? ' badge-urgent' : (${c.priority == 'High'} ? ' badge-high' : (${c.priority == 'Low'} ? ' badge-low' : ' badge-medium'))"
+                                      th:text="${c.priority}">Medium</span>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${c.status == 'Resolved'} ? ' badge-resolved' : (${c.status == 'In Progress'} ? ' badge-progress' : ' badge-submitted')"
+                                      th:text="${c.status}">Submitted</span>
+                            </td>
+                            <td th:text="${c.assignedTo != null and !c.assignedTo.isBlank() ? c.assignedTo : '-'}">-</td>
+                            <td>
+                                <span th:if="${c.rating != null}" th:text="${c.rating + ' / 5 &#9733;'}"></span>
+                                <span th:if="${c.rating == null and c.status == 'Resolved'}" style="color: var(--primary-600); font-size: 0.82rem;">Pending Rating</span>
+                                <span th:if="${c.rating == null and c.status != 'Resolved'}" style="color: var(--gray-400);">-</span>
+                            </td>
+                            <td>
+                                <a class="btn btn-outline-primary btn-sm"
+                                   th:href="@{/student/complaints/{code}(code=${c.complaintCode})}">Details</a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(complaints)}">
+                            <td colspan="8" style="text-align: center; color: var(--gray-500); padding: 24px;">
+                                No matching complaints found.
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script th:src="@{/js/portal.js}"></script>
+</body>
+</html>

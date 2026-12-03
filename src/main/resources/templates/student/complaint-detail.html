@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Complaint Details')}"></head>
+<body>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: studentSidebar('complaints')}"></aside>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+
+    <div class="main-area">
+        <header th:replace="~{fragments/layout :: topbar('Complaint Details', '/student/notifications')}"></header>
+
+        <main class="content-container">
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <span class="code-pill" th:text="${complaint.complaintCode}">FMC-2026-0001</span>
+                        <h2 style="margin-top: 8px; font-size: 1.3rem; color: var(--gray-900);" th:text="${complaint.title}">Title</h2>
+                    </div>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <span class="badge"
+                              th:classappend="${complaint.status == 'Resolved'} ? ' badge-resolved' : (${complaint.status == 'In Progress'} ? ' badge-progress' : ' badge-submitted')"
+                              th:text="${complaint.status}">Submitted</span>
+                        <a class="btn btn-secondary btn-sm" th:href="@{/student/complaints}">All Complaints</a>
+                    </div>
+                </div>
+
+                <div class="stepper">
+                    <div class="step done">1. Submitted</div>
+                    <div class="step" th:classappend="${complaint.status == 'In Progress' or complaint.status == 'Resolved'} ? ' done' : ''">
+                        2. In Progress
+                    </div>
+                    <div class="step" th:classappend="${complaint.status == 'Resolved'} ? ' resolved-done' : ''">
+                        3. Resolved
+                    </div>
+                </div>
+
+                <div class="detail-meta-grid">
+                    <div class="meta-item">
+                        <span>Category</span>
+                        <strong th:text="${complaint.category}">Category</strong>
+                    </div>
+                    <div class="meta-item">
+                        <span>Priority</span>
+                        <strong th:text="${complaint.priority}">Priority</strong>
+                    </div>
+                    <div class="meta-item">
+                        <span>Location</span>
+                        <strong th:text="${complaint.location != null and !complaint.location.isBlank() ? complaint.location : 'Not specified'}">Location</strong>
+                    </div>
+                    <div class="meta-item">
+                        <span>Assigned Staff / Team</span>
+                        <strong th:text="${complaint.assignedTo != null and !complaint.assignedTo.isBlank() ? complaint.assignedTo : 'Pending Assignment'}">Pending</strong>
+                    </div>
+                    <div class="meta-item">
+                        <span>Submitted On</span>
+                        <strong th:text="${complaint.createdAt != null ? #temporals.format(complaint.createdAt, 'dd MMM yyyy, hh:mm a') : '-'}">-</strong>
+                    </div>
+                    <div class="meta-item">
+                        <span>Resolved On</span>
+                        <strong th:text="${complaint.resolvedAt != null ? #temporals.format(complaint.resolvedAt, 'dd MMM yyyy, hh:mm a') : 'Not yet resolved'}">-</strong>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Complaint Description</label>
+                    <p style="background: var(--gray-50); padding: 14px; border-radius: 8px; border: 1px solid var(--gray-200);"
+                       th:text="${complaint.description}"></p>
+                </div>
+
+                <div th:if="${complaint.adminRemarks != null and !complaint.adminRemarks.isBlank()}" class="alert alert-info">
+                    <strong>Administrator Remarks:</strong> <span th:text="${complaint.adminRemarks}"></span>
+                </div>
+
+                <div th:if="${complaint.imagePath != null}" style="margin-top: 12px;">
+                    <label style="display: block; margin-bottom: 8px;">Uploaded Evidence</label>
+                    <img class="evidence-img" th:src="@{'/uploads/' + ${complaint.imagePath}}" alt="Complaint attachment">
+                </div>
+            </div>
+
+            <div class="two-col-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Status Timeline</h3>
+                    </div>
+                    <div class="timeline">
+                        <div class="timeline-item" th:each="item : ${history}">
+                            <div>
+                                <strong th:text="${item.newStatus}">Submitted</strong>
+                                <span class="timeline-meta"
+                                      th:text="' • by ' + ${item.updatedBy} + ' on ' + ${#temporals.format(item.changedAt, 'dd MMM yyyy, hh:mm a')}"></span>
+                            </div>
+                            <p style="font-size: 0.9rem; color: var(--gray-600);" th:text="${item.remarks}"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Resolution Feedback &amp; Rating</h3>
+                    </div>
+
+                    <div th:if="${complaint.status != 'Resolved'}" class="alert alert-info" style="margin-bottom: 0;">
+                        Feedback and star rating will unlock once this complaint is marked <strong>Resolved</strong>.
+                    </div>
+
+                    <div th:if="${complaint.status == 'Resolved' and complaint.rating != null}">
+                        <div style="font-size: 1.5rem; color: #f59e0b; margin-bottom: 8px;"
+                             th:text="${#strings.repeat('&#9733;', complaint.rating)} + ${#strings.repeat('&#9734;', 5 - complaint.rating)}">
+                        </div>
+                        <p style="font-weight: 600; margin-bottom: 6px;" th:text="'Rated ' + ${complaint.rating} + ' out of 5 stars'"></p>
+                        <p style="color: var(--gray-600); font-size: 0.92rem;"
+                           th:text="${complaint.feedbackComment != null and !complaint.feedbackComment.isBlank() ? complaint.feedbackComment : 'No additional comment provided.'}"></p>
+                        <div class="timeline-meta" style="margin-top: 8px;"
+                             th:if="${complaint.feedbackSubmittedAt != null}"
+                             th:text="'Submitted on ' + ${#temporals.format(complaint.feedbackSubmittedAt, 'dd MMM yyyy, hh:mm a')}"></div>
+                    </div>
+
+                    <form th:if="${complaint.status == 'Resolved' and complaint.rating == null}"
+                          th:action="@{/student/complaints/{code}/feedback(code=${complaint.complaintCode})}"
+                          th:object="${feedbackRequest}" method="post">
+                        <div class="form-group">
+                            <label>Rate Resolution Quality *</label>
+                            <div class="star-rating">
+                                <input type="radio" id="star5" th:field="*{rating}" value="5" required><label for="star5" title="5 stars">&#9733;</label>
+                                <input type="radio" id="star4" th:field="*{rating}" value="4"><label for="star4" title="4 stars">&#9733;</label>
+                                <input type="radio" id="star3" th:field="*{rating}" value="3"><label for="star3" title="3 stars">&#9733;</label>
+                                <input type="radio" id="star2" th:field="*{rating}" value="2"><label for="star2" title="2 stars">&#9733;</label>
+                                <input type="radio" id="star1" th:field="*{rating}" value="1"><label for="star1" title="1 star">&#9733;</label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="feedbackComment">Your Feedback (Optional)</label>
+                            <textarea id="feedbackComment" th:field="*{feedbackComment}" class="form-control"
+                                      placeholder="Share how satisfied you are with the resolution speed and quality..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Submit Feedback</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script th:src="@{/js/portal.js}"></script>
+</body>
+</html>

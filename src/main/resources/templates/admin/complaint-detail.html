@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Complaint Details')}"></head>
+<body>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: adminSidebar('complaints')}"></aside>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+
+    <div class="main-area">
+        <header th:replace="~{fragments/layout :: topbar('Complaint Resolution Panel', '/admin/notifications')}"></header>
+
+        <main class="content-container">
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <span class="code-pill" th:text="${complaint.complaintCode}">FMC-2026-0001</span>
+                        <h2 style="margin-top: 8px; font-size: 1.3rem; color: var(--gray-900);" th:text="${complaint.title}">Title</h2>
+                    </div>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <span class="badge"
+                              th:classappend="${complaint.status == 'Resolved'} ? ' badge-resolved' : (${complaint.status == 'In Progress'} ? ' badge-progress' : ' badge-submitted')"
+                              th:text="${complaint.status}">Submitted</span>
+                        <a class="btn btn-secondary btn-sm" th:href="@{/admin/complaints}">Back to Queue</a>
+                    </div>
+                </div>
+
+                <div class="detail-meta-grid">
+                    <div class="meta-item">
+                        <span>Reported By</span>
+                        <strong th:text="${complaint.studentName} + (${complaint.rollNumber != null ? ' (' + complaint.rollNumber + ')' : ''})">Student</strong>
+                    </div>
+                    <div class="meta-item">
+                        <span>Student Contact</span>
+                        <strong th:text="${complaint.student != null ? complaint.student.email + ' • ' + complaint.student.phone : 'Legacy Submission'}">-</strong>
+                    </div>
+                    <div class="meta-item">
+                        <span>Category / Priority</span>
+                        <strong th:text="${complaint.category + ' • ' + complaint.priority}">Category</strong>
+                    </div>
+                    <div class="meta-item">
+                        <span>Location</span>
+                        <strong th:text="${complaint.location != null and !complaint.location.isBlank() ? complaint.location : 'Not specified'}">Location</strong>
+                    </div>
+                    <div class="meta-item">
+                        <span>Submitted On</span>
+                        <strong th:text="${complaint.createdAt != null ? #temporals.format(complaint.createdAt, 'dd MMM yyyy, hh:mm a') : '-'}">-</strong>
+                    </div>
+                    <div class="meta-item">
+                        <span>Resolved On</span>
+                        <strong th:text="${complaint.resolvedAt != null ? #temporals.format(complaint.resolvedAt, 'dd MMM yyyy, hh:mm a') : 'Open'}">-</strong>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Complaint Description</label>
+                    <p style="background: var(--gray-50); padding: 14px; border-radius: 8px; border: 1px solid var(--gray-200);"
+                       th:text="${complaint.description}"></p>
+                </div>
+
+                <div th:if="${complaint.imagePath != null}" style="margin-top: 12px;">
+                    <label style="display: block; margin-bottom: 8px;">Student Uploaded Photo</label>
+                    <img class="evidence-img" th:src="@{'/uploads/' + ${complaint.imagePath}}" alt="Complaint attachment">
+                </div>
+            </div>
+
+            <div class="two-col-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Assign &amp; Update Status</h3>
+                    </div>
+
+                    <form th:action="@{/admin/complaints/{id}/update(id=${complaint.id})}"
+                          th:object="${updateRequest}" method="post">
+                        <div class="form-group">
+                            <label for="status">Workflow Status *</label>
+                            <select id="status" th:field="*{status}" class="form-control" required>
+                                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"></option>
+                            </select>
+                            <span class="field-error" th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="assignedTo">Assign To Staff / Maintenance Team</label>
+                            <input id="assignedTo" type="text" th:field="*{assignedTo}" class="form-control"
+                                   list="staffSuggestions" placeholder="e.g. Electrical Maintenance Team">
+                            <datalist id="staffSuggestions">
+                                <option value="Electrical Maintenance Team"></option>
+                                <option value="Plumbing &amp; Water Works"></option>
+                                <option value="IT &amp; Network Support"></option>
+                                <option value="Hostel Warden Office"></option>
+                                <option value="Campus Housekeeping"></option>
+                                <option value="Civil &amp; Carpentry Unit"></option>
+                                <option value="Campus Security Office"></option>
+                            </datalist>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="adminRemarks">Action Notes / Resolution Remarks</label>
+                            <textarea id="adminRemarks" th:field="*{adminRemarks}" class="form-control"
+                                      placeholder="Explain the action taken or next steps. The student will receive this in their notification."></textarea>
+                        </div>
+
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <button type="submit" class="btn btn-primary">Save Update &amp; Notify Student</button>
+                        </div>
+                    </form>
+
+                    <hr style="border: 0; border-top: 1px solid var(--gray-200); margin: 20px 0;">
+
+                    <form th:action="@{/admin/complaints/{id}/delete(id=${complaint.id})}" method="post"
+                          onsubmit="return confirm('Are you sure you want to permanently delete this complaint?');">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete Complaint</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Status Timeline &amp; Student Feedback</h3>
+                    </div>
+
+                    <div th:if="${complaint.rating != null}" class="alert alert-success">
+                        <strong>Student Rating:</strong>
+                        <span th:text="${complaint.rating + ' / 5 ★'}"></span><br>
+                        <span th:text="${complaint.feedbackComment != null and !complaint.feedbackComment.isBlank() ? complaint.feedbackComment : 'No written feedback.'}"></span>
+                    </div>
+
+                    <div class="timeline">
+                        <div class="timeline-item" th:each="item : ${history}">
+                            <div>
+                                <strong th:text="${item.newStatus}">Submitted</strong>
+                                <span class="timeline-meta"
+                                      th:text="' • by ' + ${item.updatedBy} + ' on ' + ${#temporals.format(item.changedAt, 'dd MMM yyyy, hh:mm a')}"></span>
+                            </div>
+                            <p style="font-size: 0.9rem; color: var(--gray-600);" th:text="${item.remarks}"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script th:src="@{/js/portal.js}"></script>
+</body>
+</html>

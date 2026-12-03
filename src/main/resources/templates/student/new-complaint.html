@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Lodge Complaint')}"></head>
+<body>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: studentSidebar('new-complaint')}"></aside>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+
+    <div class="main-area">
+        <header th:replace="~{fragments/layout :: topbar('Lodge New Complaint', '/student/notifications')}"></header>
+
+        <main class="content-container">
+            <div class="card" style="max-width: 820px; margin: 0 auto;">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">Complaint Registration Form</h2>
+                        <p style="font-size: 0.88rem; color: var(--gray-500);">
+                            A unique Complaint ID will be automatically generated upon submission.
+                        </p>
+                    </div>
+                    <a class="btn btn-secondary btn-sm" th:href="@{/student/complaints}">Back to List</a>
+                </div>
+
+                <div th:if="${imageError}" class="alert alert-danger" th:text="${imageError}"></div>
+
+                <form th:action="@{/student/complaints/new}" th:object="${complaintRequest}" method="post" enctype="multipart/form-data">
+                    <div class="form-grid">
+                        <div class="form-group full">
+                            <label for="title">Complaint Title *</label>
+                            <input id="title" type="text" th:field="*{title}" class="form-control"
+                                   placeholder="e.g. Water leakage in Hostel Block B 2nd floor washroom" required>
+                            <span class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="category">Category *</label>
+                            <select id="category" th:field="*{category}" class="form-control" required>
+                                <option value="">Select Category</option>
+                                <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat}"></option>
+                            </select>
+                            <span class="field-error" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="priority">Priority Level *</label>
+                            <select id="priority" th:field="*{priority}" class="form-control" required>
+                                <option th:each="prio : ${priorities}" th:value="${prio}" th:text="${prio}"></option>
+                            </select>
+                            <span class="field-error" th:if="${#fields.hasErrors('priority')}" th:errors="*{priority}"></span>
+                        </div>
+
+                        <div class="form-group full">
+                            <label for="location">Exact Campus Location / Room / Block</label>
+                            <input id="location" type="text" th:field="*{location}" class="form-control"
+                                   placeholder="e.g. Academic Block A, Room 305">
+                        </div>
+
+                        <div class="form-group full">
+                            <label for="description">Detailed Description *</label>
+                            <textarea id="description" th:field="*{description}" class="form-control"
+                                      placeholder="Describe the issue clearly including since when it occurred and any safety concern..." required></textarea>
+                            <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+                        </div>
+
+                        <div class="form-group full">
+                            <label for="complaintImageInput">Attach Photo Evidence (Optional - PNG, JPG, WEBP up to 5MB)</label>
+                            <input id="complaintImageInput" type="file" name="image" accept="image/*" class="form-control">
+                            <div id="imagePreviewBox" style="display: none; margin-top: 10px;">
+                                <img id="imagePreviewImg" class="evidence-img" alt="Preview">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 22px; display: flex; gap: 12px; flex-wrap: wrap;">
+                        <button type="submit" class="btn btn-primary">Submit Complaint</button>
+                        <a class="btn btn-secondary" th:href="@{/student/dashboard}">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script th:src="@{/js/portal.js}"></script>
+</body>
+</html>

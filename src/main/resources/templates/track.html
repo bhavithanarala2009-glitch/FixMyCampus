@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Track Complaint')}"></head>
+<body>
+
+<nav class="public-navbar">
+    <a class="brand-logo" th:href="@{/}">
+        <span class="brand-icon">FMC</span>
+        <span>FixMyCampus</span>
+    </a>
+    <div class="nav-actions">
+        <a class="btn btn-secondary btn-sm" th:href="@{/}">Home</a>
+        <a th:if="${currentUser == null}" class="btn btn-outline-primary btn-sm" th:href="@{/login}">Student Login</a>
+        <a th:if="${isStudent}" class="btn btn-primary btn-sm" th:href="@{/student/dashboard}">Student Dashboard</a>
+        <a th:if="${isAdmin}" class="btn btn-primary btn-sm" th:href="@{/admin/dashboard}">Admin Dashboard</a>
+    </div>
+</nav>
+
+<main class="page-container">
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h1 class="card-title" style="font-size: 1.35rem;">Track Your Complaint Status</h1>
+                <p style="color: var(--gray-500); font-size: 0.9rem;">Enter your unique Complaint ID (for example, <code>FMC-2026-0001</code>) to check live progress.</p>
+            </div>
+        </div>
+
+        <form th:action="@{/track}" method="get" style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <input type="text" name="code" class="form-control" style="flex: 1; min-width: 240px;"
+                   th:value="${searchedCode}" placeholder="Enter Complaint ID (e.g. FMC-2026-0001)" required>
+            <button type="submit" class="btn btn-primary">Track Complaint</button>
+        </form>
+    </div>
+
+    <div th:if="${notFound}" class="alert alert-danger">
+        No complaint found with ID <strong th:text="${searchedCode}"></strong>. Please verify the Complaint ID and try again.
+    </div>
+
+    <div th:if="${complaint != null}" class="card">
+        <div class="card-header">
+            <div>
+                <span class="code-pill" th:text="${complaint.complaintCode}">FMC-2026-0001</span>
+                <h2 style="margin-top: 8px; font-size: 1.25rem; color: var(--gray-900);" th:text="${complaint.title}">Title</h2>
+            </div>
+            <span class="badge"
+                  th:classappend="${complaint.status == 'Resolved'} ? ' badge-resolved' : (${complaint.status == 'In Progress'} ? ' badge-progress' : ' badge-submitted')"
+                  th:text="${complaint.status}">Submitted</span>
+        </div>
+
+        <div class="stepper">
+            <div class="step done">1. Submitted</div>
+            <div class="step" th:classappend="${complaint.status == 'In Progress' or complaint.status == 'Resolved'} ? ' done' : ''">
+                2. In Progress
+            </div>
+            <div class="step" th:classappend="${complaint.status == 'Resolved'} ? ' resolved-done' : ''">
+                3. Resolved
+            </div>
+        </div>
+
+        <div class="detail-meta-grid">
+            <div class="meta-item">
+                <span>Category</span>
+                <strong th:text="${complaint.category}">Category</strong>
+            </div>
+            <div class="meta-item">
+                <span>Priority</span>
+                <strong th:text="${complaint.priority}">Medium</strong>
+            </div>
+            <div class="meta-item">
+                <span>Location</span>
+                <strong th:text="${complaint.location != null and !complaint.location.isBlank() ? complaint.location : 'Not specified'}">-</strong>
+            </div>
+            <div class="meta-item">
+                <span>Assigned Team / Staff</span>
+                <strong th:text="${complaint.assignedTo != null and !complaint.assignedTo.isBlank() ? complaint.assignedTo : 'Pending Assignment'}">Pending</strong>
+            </div>
+            <div class="meta-item">
+                <span>Submitted On</span>
+                <strong th:text="${complaint.createdAt != null ? #temporals.format(complaint.createdAt, 'dd MMM yyyy, hh:mm a') : '-'}">-</strong>
+            </div>
+            <div class="meta-item">
+                <span>Last Updated</span>
+                <strong th:text="${complaint.updatedAt != null ? #temporals.format(complaint.updatedAt, 'dd MMM yyyy, hh:mm a') : '-'}">-</strong>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Description</label>
+            <p style="background: var(--gray-50); padding: 14px; border-radius: 8px; border: 1px solid var(--gray-200);"
+               th:text="${complaint.description}"></p>
+        </div>
+
+        <div th:if="${complaint.adminRemarks != null and !complaint.adminRemarks.isBlank()}" class="alert alert-info">
+            <strong>Official Remarks:</strong> <span th:text="${complaint.adminRemarks}"></span>
+        </div>
+
+        <div th:if="${complaint.imagePath != null}" style="margin-bottom: 20px;">
+            <label style="display:block; margin-bottom: 8px;">Attached Evidence</label>
+            <img class="evidence-img" th:src="@{'/uploads/' + ${complaint.imagePath}}" alt="Complaint attachment">
+        </div>
+
+        <h3 class="card-title" style="margin-bottom: 14px;">Activity Timeline</h3>
+        <div class="timeline">
+            <div class="timeline-item" th:each="item : ${history}">
+                <div>
+                    <strong th:text="${item.newStatus}">Submitted</strong>
+                    <span class="timeline-meta" th:text="' • by ' + ${item.updatedBy} + ' on ' + ${#temporals.format(item.changedAt, 'dd MMM yyyy, hh:mm a')}"></span>
+                </div>
+                <p style="font-size: 0.9rem; color: var(--gray-600);" th:text="${item.remarks}"></p>
+            </div>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

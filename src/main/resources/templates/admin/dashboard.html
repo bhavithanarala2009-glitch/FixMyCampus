@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Dashboard')}"></head>
+<body>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: adminSidebar('dashboard')}"></aside>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+
+    <div class="main-area">
+        <header th:replace="~{fragments/layout :: topbar('Admin Analytics Dashboard', '/admin/notifications')}"></header>
+
+        <main class="content-container">
+            <div class="kpi-grid five">
+                <div class="kpi-card">
+                    <span class="kpi-label">Total Complaints</span>
+                    <span class="kpi-value" th:text="${stats.total}">0</span>
+                    <span class="kpi-sub">Across all categories</span>
+                </div>
+                <div class="kpi-card submitted">
+                    <span class="kpi-label">Submitted</span>
+                    <span class="kpi-value" th:text="${stats.submitted}">0</span>
+                    <span class="kpi-sub">Needs assignment</span>
+                </div>
+                <div class="kpi-card progress">
+                    <span class="kpi-label">In Progress</span>
+                    <span class="kpi-value" th:text="${stats.inProgress}">0</span>
+                    <span class="kpi-sub">Active maintenance</span>
+                </div>
+                <div class="kpi-card resolved">
+                    <span class="kpi-label">Resolved</span>
+                    <span class="kpi-value" th:text="${stats.resolved}">0</span>
+                    <span class="kpi-sub">Completed tickets</span>
+                </div>
+                <div class="kpi-card rating">
+                    <span class="kpi-label">Avg Rating</span>
+                    <span class="kpi-value" th:text="${stats.avgRating > 0 ? stats.avgRating + ' ★' : 'N/A'}">N/A</span>
+                    <span class="kpi-sub" th:text="${stats.ratedCount + ' feedback(s) • ' + studentCount + ' students'}"></span>
+                </div>
+            </div>
+
+            <div class="two-col-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Complaints by Status</h3>
+                    </div>
+                    <div class="chart-box">
+                        <canvas id="adminStatusChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Complaints by Priority</h3>
+                    </div>
+                    <div class="chart-box">
+                        <canvas id="adminPriorityChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Complaints by Category</h3>
+                    <a class="btn btn-outline-primary btn-sm" th:href="@{/admin/complaints}">Open Queue</a>
+                </div>
+                <div class="chart-box">
+                    <canvas id="adminCategoryChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Latest Campus Complaints</h3>
+                    <a class="btn btn-primary btn-sm" th:href="@{/admin/complaints}">Manage All</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Complaint ID</th>
+                            <th>Student</th>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Assigned To</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="c : ${recentComplaints}">
+                            <td><span class="code-pill" th:text="${c.complaintCode}">FMC-2026-0001</span></td>
+                            <td>
+                                <strong th:text="${c.studentName}">Name</strong>
+                                <div style="font-size: 0.78rem; color: var(--gray-500);" th:text="${c.rollNumber}">Roll</div>
+                            </td>
+                            <td th:text="${c.title}">Title</td>
+                            <td th:text="${c.category}">Category</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${c.priority == 'Urgent'} ? ' badge-urgent' : (${c.priority == 'High'} ? ' badge-high' : (${c.priority == 'Low'} ? ' badge-low' : ' badge-medium'))"
+                                      th:text="${c.priority}">Medium</span>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${c.status == 'Resolved'} ? ' badge-resolved' : (${c.status == 'In Progress'} ? ' badge-progress' : ' badge-submitted')"
+                                      th:text="${c.status}">Submitted</span>
+                            </td>
+                            <td th:text="${c.assignedTo != null and !c.assignedTo.isBlank() ? c.assignedTo : 'Unassigned'}">Unassigned</td>
+                            <td>
+                                <a class="btn btn-outline-primary btn-sm" th:href="@{/admin/complaints/{id}(id=${c.id})}">Manage</a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(recentComplaints)}">
+                            <td colspan="8" style="text-align: center; color: var(--gray-500); padding: 24px;">
+                                No complaints found in the system.
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script th:src="@{/js/portal.js}"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+    if (typeof Chart !== 'undefined') {
+        const statusLabels = /*[[${statusLabels}]]*/ [];
+        const statusValues = /*[[${statusValues}]]*/ [];
+        const priorityLabels = /*[[${priorityLabels}]]*/ [];
+        const priorityValues = /*[[${priorityValues}]]*/ [];
+        const categoryLabels = /*[[${categoryLabels}]]*/ [];
+        const categoryValues = /*[[${categoryValues}]]*/ [];
+
+        const statusCtx = document.getElementById('adminStatusChart');
+        if (statusCtx) {
+            new Chart(statusCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: statusLabels,
+                    datasets: [{
+                        data: statusValues,
+                        backgroundColor: ['#f59e0b', '#2563eb', '#16a34a'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+        }
+
+        const priorityCtx = document.getElementById('adminPriorityChart');
+        if (priorityCtx) {
+            new Chart(priorityCtx, {
+                type: 'bar',
+                data: {
+                    labels: priorityLabels,
+                    datasets: [{
+                        label: 'Complaints',
+                        data: priorityValues,
+                        backgroundColor: ['#94a3b8', '#3b82f6', '#f97316', '#dc2626'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                }
+            });
+        }
+
+        const categoryCtx = document.getElementById('adminCategoryChart');
+        if (categoryCtx) {
+            new Chart(categoryCtx, {
+                type: 'bar',
+                data: {
+                    labels: categoryLabels.length ? categoryLabels : ['No Data'],
+                    datasets: [{
+                        label: 'Total Complaints',
+                        data: categoryValues.length ? categoryValues : [0],
+                        backgroundColor: '#2563eb',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                }
+            });
+        }
+    }
+</script>
+</body>
+</html>

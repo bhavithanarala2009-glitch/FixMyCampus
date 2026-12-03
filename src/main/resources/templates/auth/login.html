@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Login | FixMyCampus</title>
+    <link rel="stylesheet" th:href="@{/css/portal.css}">
+</head>
+<body class="auth-page">
+
+<nav class="public-navbar">
+    <a class="brand-logo" th:href="@{/}">
+        <span class="brand-icon">FMC</span>
+        <span>FixMyCampus</span>
+    </a>
+    <div class="nav-actions">
+        <a class="btn btn-secondary btn-sm" th:href="@{/track}">Track Complaint</a>
+        <a class="btn btn-outline-primary btn-sm" th:href="@{/admin/login}">Admin Portal</a>
+        <a class="btn btn-primary btn-sm" th:href="@{/register}">Student Register</a>
+    </div>
+</nav>
+
+<main class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-header">
+            <span class="auth-badge">Student Portal</span>
+            <h1>Welcome Back</h1>
+            <p>Sign in with your college email or roll number to manage your complaints.</p>
+        </div>
+
+        <div th:if="${param.registered}" class="alert alert-success">
+            Account created successfully. Please sign in below.
+        </div>
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+        <div th:if="${param.error}" class="alert alert-danger">
+            Invalid email/roll number or password. Please try again.
+        </div>
+        <div th:if="${param.logout}" class="alert alert-info">
+            You have been signed out safely.
+        </div>
+
+        <form th:action="@{/login}" method="post">
+            <input type="hidden" name="loginType" value="student">
+
+            <div class="form-group">
+                <label for="username">Email or Roll Number</label>
+                <input id="username" name="username" type="text" class="form-control"
+                       placeholder="e.g. student@fixmycampus.edu or 22CS101" required autofocus>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" class="form-control"
+                       placeholder="Enter your password" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Sign In to Student Portal</button>
+        </form>
+
+        <div class="demo-box">
+            <strong>Demo Student Account:</strong><br>
+            Email / Roll No: <code>student@fixmycampus.edu</code> or <code>22CS101</code><br>
+            Password: <code>student123</code>
+        </div>
+
+        <div class="auth-footer">
+            New to FixMyCampus? <a th:href="@{/register}">Create Student Account</a><br>
+            Campus Staff? <a th:href="@{/admin/login}">Go to Admin Login</a>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

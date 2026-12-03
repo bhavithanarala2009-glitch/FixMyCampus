@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration | FixMyCampus</title>
+    <link rel="stylesheet" th:href="@{/css/portal.css}">
+</head>
+<body class="auth-page">
+
+<nav class="public-navbar">
+    <a class="brand-logo" th:href="@{/}">
+        <span class="brand-icon">FMC</span>
+        <span>FixMyCampus</span>
+    </a>
+    <div class="nav-actions">
+        <a class="btn btn-secondary btn-sm" th:href="@{/track}">Track Complaint</a>
+        <a class="btn btn-primary btn-sm" th:href="@{/login}">Student Login</a>
+    </div>
+</nav>
+
+<main class="auth-wrapper">
+    <div class="auth-card wide">
+        <div class="auth-header">
+            <span class="auth-badge">Student Onboarding</span>
+            <h1>Create Your Student Account</h1>
+            <p>Register once to file complaints, upload photos, track progress, and receive updates.</p>
+        </div>
+
+        <form th:action="@{/register}" th:object="${registerRequest}" method="post">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="fullName">Full Name *</label>
+                    <input id="fullName" type="text" th:field="*{fullName}" class="form-control"
+                           placeholder="e.g. Priya Verma" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="rollNumber">Roll Number *</label>
+                    <input id="rollNumber" type="text" th:field="*{rollNumber}" class="form-control"
+                           placeholder="e.g. 23EC045" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('rollNumber')}" th:errors="*{rollNumber}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">College Email *</label>
+                    <input id="email" type="email" th:field="*{email}" class="form-control"
+                           placeholder="e.g. priya@college.edu" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number *</label>
+                    <input id="phone" type="text" th:field="*{phone}" class="form-control"
+                           placeholder="e.g. 9876543210" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="department">Department *</label>
+                    <select id="department" th:field="*{department}" class="form-control" required>
+                        <option value="">Select Department</option>
+                        <option value="Computer Science">Computer Science</option>
+                        <option value="Electronics & Communication">Electronics &amp; Communication</option>
+                        <option value="Mechanical Engineering">Mechanical Engineering</option>
+                        <option value="Civil Engineering">Civil Engineering</option>
+                        <option value="Electrical Engineering">Electrical Engineering</option>
+                        <option value="Information Technology">Information Technology</option>
+                        <option value="Business Administration">Business Administration</option>
+                        <option value="Science & Humanities">Science &amp; Humanities</option>
+                    </select>
+                    <span class="field-error" th:if="${#fields.hasErrors('department')}" th:errors="*{department}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="hostelOrBlock">Hostel / Academic Block</label>
+                    <input id="hostelOrBlock" type="text" th:field="*{hostelOrBlock}" class="form-control"
+                           placeholder="e.g. Hostel Block A - 302">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password *</label>
+                    <input id="password" type="password" th:field="*{password}" class="form-control"
+                           placeholder="Minimum 6 characters" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password *</label>
+                    <input id="confirmPassword" type="password" th:field="*{confirmPassword}" class="form-control"
+                           placeholder="Re-enter password" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></span>
+                </div>
+            </div>
+
+            <div style="margin-top: 20px;">
+                <button type="submit" class="btn btn-primary btn-block">Create Student Account</button>
+            </div>
+        </form>
+
+        <div class="auth-footer">
+            Already registered? <a th:href="@{/login}">Sign in here</a>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

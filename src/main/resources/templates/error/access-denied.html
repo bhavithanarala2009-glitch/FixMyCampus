@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Access Denied | FixMyCampus</title>
+    <link rel="stylesheet" th:href="@{/css/portal.css}">
+</head>
+<body class="auth-page">
+
+<nav class="public-navbar">
+    <a class="brand-logo" th:href="@{/}">
+        <span class="brand-icon">FMC</span>
+        <span>FixMyCampus</span>
+    </a>
+</nav>
+
+<main class="auth-wrapper">
+    <div class="auth-card" style="text-align: center;">
+        <div class="auth-header">
+            <span class="auth-badge admin">403 Forbidden</span>
+            <h1>Access Denied</h1>
+            <p>You do not have permission to view this page with your current account role.</p>
+        </div>
+        <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+            <a class="btn btn-primary" th:href="@{/}">Go to Home</a>
+            <a class="btn btn-secondary" th:href="@{/login}">Switch Account</a>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

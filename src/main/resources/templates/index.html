@@ -1,109 +1,225 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FixMyCampus - Complaint Management</title>
-    <link rel="stylesheet" th:href="@{/style.css}">
-</head>
-
+<head th:replace="~{fragments/layout :: head('Campus Complaint Portal')}"></head>
 <body>
 
-<header>
-    <h1>FixMyCampus</h1>
-    <p>Your Campus, Your Voice, Our Responsibility</p>
-</header>
+<nav class="public-navbar">
+    <a class="brand-logo" th:href="@{/}">
+        <span class="brand-icon">FMC</span>
+        <span>FixMyCampus</span>
+    </a>
+    <div class="nav-actions">
+        <a class="btn btn-secondary btn-sm" th:href="@{/track}">Track Complaint</a>
+        <a th:if="${currentUser == null}" class="btn btn-outline-primary btn-sm" th:href="@{/admin/login}">Admin Login</a>
+        <a th:if="${currentUser == null}" class="btn btn-secondary btn-sm" th:href="@{/login}">Student Login</a>
+        <a th:if="${currentUser == null}" class="btn btn-primary btn-sm" th:href="@{/register}">Register</a>
+        <a th:if="${isStudent}" class="btn btn-primary btn-sm" th:href="@{/student/dashboard}">Student Dashboard</a>
+        <a th:if="${isAdmin}" class="btn btn-primary btn-sm" th:href="@{/admin/dashboard}">Admin Dashboard</a>
+    </div>
+</nav>
 
-<div class="container">
+<section class="hero-section">
+    <div class="hero-inner">
+        <div>
+            <h1>Smart College Campus Complaint Management</h1>
+            <p>
+                Report classroom, hostel, electrical, water, IT, or campus facility issues in seconds.
+                Track real-time progress with your unique Complaint ID and receive instant resolution updates.
+            </p>
+            <div class="hero-cta-group">
+                <a th:if="${currentUser == null}" class="btn btn-secondary" th:href="@{/register}">Student Registration</a>
+                <a th:if="${currentUser == null}" class="btn btn-outline-primary" th:href="@{/login}">Student Portal Login</a>
+                <a th:if="${isStudent}" class="btn btn-secondary" th:href="@{/student/complaints/new}">Lodge a Complaint</a>
+                <a th:if="${isAdmin}" class="btn btn-secondary" th:href="@{/admin/dashboard}">Open Admin Control Center</a>
+            </div>
+        </div>
 
-    <section class="form-section">
-        <h2>Submit a Complaint</h2>
+        <div class="track-box">
+            <h2 style="font-size: 1.15rem; color: var(--primary-900); margin-bottom: 6px;">Quick Complaint Tracker</h2>
+            <p style="font-size: 0.88rem; color: var(--gray-500); margin-bottom: 14px;">
+                Already filed a complaint? Enter your Complaint ID to inspect live status and timeline.
+            </p>
+            <form th:action="@{/track}" method="get">
+                <div class="form-group">
+                    <label for="quickTrackCode">Complaint ID</label>
+                    <input id="quickTrackCode" type="text" name="code" class="form-control"
+                           placeholder="e.g. FMC-2026-0001" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Track Status Now</button>
+            </form>
+        </div>
+    </div>
+</section>
 
-        <form th:action="@{/submit}"
-              th:object="${complaint}"
-              method="post">
+<main class="page-container">
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
 
-            <label>Student Name</label>
-            <input type="text"
-                   th:field="*{studentName}"
-                   placeholder="Enter your name"
-                   required>
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <span class="kpi-label">Total Reported</span>
+            <span class="kpi-value" th:text="${stats.total}">0</span>
+            <span class="kpi-sub">All campus complaints</span>
+        </div>
+        <div class="kpi-card submitted">
+            <span class="kpi-label">Submitted</span>
+            <span class="kpi-value" th:text="${stats.submitted}">0</span>
+            <span class="kpi-sub">Queued for review</span>
+        </div>
+        <div class="kpi-card progress">
+            <span class="kpi-label">In Progress</span>
+            <span class="kpi-value" th:text="${stats.inProgress}">0</span>
+            <span class="kpi-sub">Being resolved by staff</span>
+        </div>
+        <div class="kpi-card resolved">
+            <span class="kpi-label">Resolved</span>
+            <span class="kpi-value" th:text="${stats.resolved}">0</span>
+            <span class="kpi-sub">Completed campus fixes</span>
+        </div>
+    </div>
 
-            <label>Roll Number</label>
-            <input type="text"
-                   th:field="*{rollNumber}"
-                   placeholder="Enter your roll number"
-                   required>
+    <div class="two-col-grid">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Quick Complaint Submission</h2>
+                <a th:if="${isStudent}" class="btn btn-outline-primary btn-sm" th:href="@{/student/complaints/new}">Full Form with Photo</a>
+            </div>
+            <form th:action="@{/submit}" th:object="${complaint}" method="post">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="studentName">Student Name *</label>
+                        <input id="studentName" type="text" th:field="*{studentName}" class="form-control"
+                               placeholder="Enter your name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="rollNumber">Roll Number *</label>
+                        <input id="rollNumber" type="text" th:field="*{rollNumber}" class="form-control"
+                               placeholder="e.g. 22CS101" required>
+                    </div>
+                    <div class="form-group full">
+                        <label for="title">Complaint Title *</label>
+                        <input id="title" type="text" th:field="*{title}" class="form-control"
+                               placeholder="Short summary of the issue" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="category">Category *</label>
+                        <select id="category" th:field="*{category}" class="form-control" required>
+                            <option value="">Select Category</option>
+                            <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="priority">Priority *</label>
+                        <select id="priority" th:field="*{priority}" class="form-control" required>
+                            <option th:each="prio : ${priorities}" th:value="${prio}" th:text="${prio}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group full">
+                        <label for="description">Complaint Description *</label>
+                        <textarea id="description" th:field="*{description}" class="form-control"
+                                  placeholder="Describe the campus issue..." required></textarea>
+                    </div>
+                </div>
+                <div style="margin-top: 16px;">
+                    <button type="submit" class="btn btn-primary btn-block">Submit Quick Complaint</button>
+                </div>
+            </form>
+        </div>
 
-            <label>Complaint Category</label>
-            <select th:field="*{category}" required>
-                <option value="">Select Category</option>
-                <option value="Classroom">Classroom</option>
-                <option value="Hostel">Hostel</option>
-                <option value="Library">Library</option>
-                <option value="Canteen">Canteen</option>
-                <option value="Electrical">Electrical</option>
-                <option value="Water">Water Supply</option>
-                <option value="Other">Other</option>
-            </select>
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">How FixMyCampus Works</h2>
+            </div>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <strong>1. Register &amp; Submit</strong>
+                    <p style="font-size: 0.9rem; color: var(--gray-600);">
+                        Log into the Student Portal to lodge complaints with priority, location, and photo evidence.
+                    </p>
+                </div>
+                <div class="timeline-item">
+                    <strong>2. Auto-Generated Tracking ID</strong>
+                    <p style="font-size: 0.9rem; color: var(--gray-600);">
+                        Every complaint receives a unique <code>FMC-YYYY-XXXX</code> tracking code immediately.
+                    </p>
+                </div>
+                <div class="timeline-item">
+                    <strong>3. Admin Assignment &amp; Live Alerts</strong>
+                    <p style="font-size: 0.9rem; color: var(--gray-600);">
+                        Administrators assign maintenance teams and update status from Submitted to In Progress and Resolved, sending instant alerts.
+                    </p>
+                </div>
+                <div class="timeline-item">
+                    <strong>4. Feedback &amp; Analytics</strong>
+                    <p style="font-size: 0.9rem; color: var(--gray-600);">
+                        Rate resolved complaints with 1–5 stars to help improve campus service quality.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
 
-            <label>Complaint Description</label>
-            <textarea th:field="*{description}"
-                      placeholder="Describe your problem"
-                      required></textarea>
-
-            <button type="submit">Submit Complaint</button>
-        </form>
-    </section>
-
-    <section class="dashboard">
-        <h2>Complaint Dashboard</h2>
-
-        <table>
-            <thead>
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Recent Campus Complaints</h2>
+            <a class="btn btn-outline-primary btn-sm" th:href="@{/track}">Track by ID</a>
+        </div>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
                 <tr>
-                    <th>ID</th>
+                    <th>Complaint ID</th>
                     <th>Student</th>
-                    <th>Roll Number</th>
+                    <th>Title</th>
                     <th>Category</th>
-                    <th>Description</th>
+                    <th>Priority</th>
                     <th>Status</th>
-                    <th>Action</th>
+                    <th th:if="${isAdmin}">Admin Action</th>
                 </tr>
-            </thead>
-
-            <tbody>
+                </thead>
+                <tbody>
                 <tr th:each="c : ${complaints}">
-                    <td th:text="${c.id}"></td>
-                    <td th:text="${c.studentName}"></td>
-                    <td th:text="${c.rollNumber}"></td>
-                    <td th:text="${c.category}"></td>
-                    <td th:text="${c.description}"></td>
-                    <td th:text="${c.status}"></td>
                     <td>
-                        <a th:href="@{/update/{id}(id=${c.id})}">
-                            Resolve
-                        </a>
-                        |
-                        <a th:href="@{/delete/{id}(id=${c.id})}"
-                           onclick="return confirm('Delete this complaint?')">
-                            Delete
-                        </a>
+                        <a class="code-pill" th:href="@{/track(code=${c.complaintCode})}"
+                           th:text="${c.complaintCode != null ? c.complaintCode : '#' + c.id}">FMC-2026-0001</a>
+                    </td>
+                    <td>
+                        <strong th:text="${c.studentName}">Name</strong>
+                        <div style="font-size: 0.78rem; color: var(--gray-500);" th:text="${c.rollNumber}">Roll</div>
+                    </td>
+                    <td th:text="${c.title != null ? c.title : c.description}">Title</td>
+                    <td th:text="${c.category}">Category</td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${c.priority == 'Urgent'} ? ' badge-urgent' : (${c.priority == 'High'} ? ' badge-high' : (${c.priority == 'Low'} ? ' badge-low' : ' badge-medium'))"
+                              th:text="${c.priority != null ? c.priority : 'Medium'}">Medium</span>
+                    </td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${c.status == 'Resolved'} ? ' badge-resolved' : (${c.status == 'In Progress'} ? ' badge-progress' : ' badge-submitted')"
+                              th:text="${c.status}">Submitted</span>
+                    </td>
+                    <td th:if="${isAdmin}">
+                        <div style="display: flex; gap: 6px;">
+                            <a class="btn btn-outline-primary btn-sm" th:href="@{/admin/complaints/{id}(id=${c.id})}">Manage</a>
+                            <a class="btn btn-secondary btn-sm" th:href="@{/update/{id}(id=${c.id})}">Resolve</a>
+                            <a class="btn btn-danger btn-sm" th:href="@{/delete/{id}(id=${c.id})}"
+                               onclick="return confirm('Delete this complaint?')">Delete</a>
+                        </div>
                     </td>
                 </tr>
-
                 <tr th:if="${#lists.isEmpty(complaints)}">
-                    <td colspan="7">No complaints submitted yet.</td>
+                    <td th:colspan="${isAdmin ? 7 : 6}" style="text-align: center; color: var(--gray-500); padding: 24px;">
+                        No complaints submitted yet.
+                    </td>
                 </tr>
-            </tbody>
-        </table>
-    </section>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
 
-</div>
-
-<footer>
-    <p>FixMyCampus | Smart Campus Complaint Management System</p>
+<footer style="background: var(--white); border-top: 1px solid var(--gray-200); padding: 20px; text-align: center; color: var(--gray-500); font-size: 0.88rem;">
+    FixMyCampus &bull; Smart College Campus Complaint Management System
 </footer>
 
 </body>
